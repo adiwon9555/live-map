@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Live Map",
+    "slug": "live-map",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.interview.livemap",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.interview.livemap"
+    },
+    "plugins": ["@maplibre/maplibre-react-native"]
+  }
+}

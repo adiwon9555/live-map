@@ -1,0 +1,28 @@
+{
+  "name": "live-map",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "setup": "npm install && npx expo install --fix",
+    "start": "expo start",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test __tests__/*.test.ts"
+  },
+  "dependencies": {
+    "@maplibre/maplibre-react-native": "^11.3.7",
+    "expo": "~57.0.0",
+    "react": "19.2.3",
+    "react-native": "~0.86.0",
+    "react-native-safe-area-context": "~5.7.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^22.0.0",
+    "@types/react": "~19.2.0",
+    "tsx": "^4.20.0",
+    "typescript": "~6.0.3"
+  }
+}
