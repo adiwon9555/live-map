@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createLiveMap, SESSION_ID } from '../app/createLiveMap';
 import type { ConnectionState } from '../adapters/socketClient';
 import type { RenderMode } from '../domain/renderScheduler';
+import { useInitialLocation } from '../map/useInitialLocation';
+import type { LatLng } from '../protocol/messages';
 import { LiveMapView } from '../map/LiveMapView';
 import { ControlsBar } from './ControlsBar';
 import { FriendCard } from './FriendCard';
@@ -11,9 +13,9 @@ import { StatsOverlay } from './StatsOverlay';
 
 const BACKGROUND_GRACE_MS = 30_000; // keep the socket for quick app switches (doc §7)
 
-export function MapScreen() {
+function LiveMapScreen({ origin }: { origin: LatLng }) {
   // Created once. Nothing in here is React state, so live updates never re-render this screen.
-  const live = useMemo(() => createLiveMap(25), []);
+  const live = useMemo(() => createLiveMap(25, origin), [origin]);
   const insets = useSafeAreaInsets();
 
   const [selected, setSelected] = useState<string | null>(null);
@@ -87,7 +89,7 @@ export function MapScreen() {
 
   return (
     <View style={styles.root}>
-      <LiveMapView adapter={live.map} onSelect={onSelect} />
+      <LiveMapView adapter={live.map} center={origin} onSelect={onSelect} />
       <View style={[styles.top, { top: insets.top + 8 }]} pointerEvents="box-none">
         <StatsOverlay stats={stats} connection={connection} mode={mode} />
       </View>
@@ -107,7 +109,21 @@ export function MapScreen() {
   );
 }
 
+/** Waits for a first location fix (or a short timeout) so the map and the crowd start where the user is. */
+export function MapScreen() {
+  const origin = useInitialLocation();
+  if (!origin) {
+    return (
+      <View style={[styles.root, styles.loading]}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
+  return <LiveMapScreen origin={origin} />;
+}
+
 const styles = StyleSheet.create({
+  loading: { alignItems: 'center', justifyContent: 'center' },
   root: { flex: 1, backgroundColor: '#eef0f2' },
   top: { position: 'absolute', left: 12, right: 12 },
   bottom: { position: 'absolute', left: 12, right: 12, gap: 8 },

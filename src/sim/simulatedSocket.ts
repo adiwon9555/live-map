@@ -31,7 +31,7 @@ const chance = (p: number) => Math.random() < p;
  * as a real client would, and every message goes through the codec as JSON text,
  * so swapping in a real socket changes nothing else in the app.
  *
- * Behaviour per friend: walks around the venue and reports every 3–10 s;
+ * Behaviour per friend: walks around the center point and reports every 3–10 s;
  * sometimes stops (stationary), goes silent (→ stale → lost), or sends a late fix.
  */
 export class SimulatedSocket implements SocketClient {
@@ -43,7 +43,11 @@ export class SimulatedSocket implements SocketClient {
   private paused = false;
   private subscribed = false;
 
-  constructor(private friendCount = 25) {}
+  /** `center` is where the fake crowd gathers: the user's own location, or the venue as a fallback. */
+  constructor(
+    private friendCount = 25,
+    private center: LatLng = config.venue,
+  ) {}
 
   // ── SocketClient ──────────────────────────────────────────────
 
@@ -156,12 +160,12 @@ export class SimulatedSocket implements SocketClient {
     }
   };
 
-  /** Move a friend forward by `dtSec` of walking, staying near the venue. */
+  /** Move a friend forward by `dtSec` of walking, staying near the center. */
   private walk(f: SimFriend, dtSec: number): void {
     const dist = Math.min(f.speed * config.sim.speedUp * dtSec, 120);
     f.heading = (f.heading + rand(-35, 35) + 360) % 360;
-    if (distanceM(f.pos, config.venue) > config.venueRadiusM) {
-      f.heading = (bearing(f.pos, config.venue) + rand(-30, 30) + 360) % 360;
+    if (distanceM(f.pos, this.center) > config.venueRadiusM) {
+      f.heading = (bearing(f.pos, this.center) + rand(-30, 30) + 360) % 360;
     }
     f.pos = offset(f.pos, dist, f.heading);
   }
@@ -262,7 +266,7 @@ export class SimulatedSocket implements SocketClient {
   }
 
   private randomPoint(scale: number): LatLng {
-    return offset(config.venue, Math.sqrt(Math.random()) * config.venueRadiusM * scale, rand(0, 360));
+    return offset(this.center, Math.sqrt(Math.random()) * config.venueRadiusM * scale, rand(0, 360));
   }
 
   private nextCursor(): string {

@@ -5,8 +5,8 @@ import type { FeatureCollection as GeoFC } from 'geojson';
 import { memo, useCallback, useEffect, useRef, useState, type ComponentProps, type ComponentRef, type ComponentType } from 'react';
 import { StyleSheet } from 'react-native';
 import type { LayerSink, SinkMapAdapter } from '../adapters/mapAdapter';
-import { config } from '../config';
 import type { Bounds } from '../domain/geo';
+import type { LatLng } from '../protocol/messages';
 import type { FeatureCollection } from '../domain/geojson';
 import {
   clusterBubble,
@@ -18,6 +18,7 @@ import {
   selectionOutline,
   trailLine,
 } from './layers';
+import { MyLocation } from './MyLocation';
 
 // Layer styles are plain style-spec JSON objects (see layers.ts); typed loosely here on purpose.
 const StyleLayer = Layer as unknown as ComponentType<Record<string, unknown>>;
@@ -89,11 +90,13 @@ function toBounds(b: unknown): Bounds | null {
 
 type Props = {
   adapter: SinkMapAdapter;
+  /** Where the camera starts; the user's own location when available. */
+  center: LatLng;
   onSelect: (userId: string | null) => void;
 };
 
 /** Renders once. After that, pins and trails change only through the adapter's sinks. */
-export const LiveMapView = memo(function LiveMapView({ adapter, onSelect }: Props) {
+export const LiveMapView = memo(function LiveMapView({ adapter, center, onSelect }: Props) {
   const camera = useRef<ComponentRef<typeof Camera>>(null);
   const zoom = useRef(15.3);
 
@@ -135,10 +138,11 @@ export const LiveMapView = memo(function LiveMapView({ adapter, onSelect }: Prop
       onRegionDidChange={onRegionDidChange}
       onPress={onMapPress}
     >
-      <Camera ref={camera} initialViewState={{ center: [config.venue.lng, config.venue.lat] as [number, number], zoom: 15.3 }} />
+      <Camera ref={camera} initialViewState={{ center: [center.lng, center.lat] as [number, number], zoom: 15.3 }} />
       <TrailsSource sink={adapter.trails} />
       <SelectionSource sink={adapter.selection} />
       <FriendsSource sink={adapter.friends} onPress={onFriendPress} />
+      <MyLocation />
     </Map>
   );
 });

@@ -12,6 +12,12 @@
     "android": {
       "package": "com.interview.livemap"
     },
-    "plugins": ["@maplibre/maplibre-react-native"]
+    "plugins": [
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        { "locationWhenInUsePermission": "Live Map shows your position and direction on the map." }
+      ]
+    ]
   }
 }

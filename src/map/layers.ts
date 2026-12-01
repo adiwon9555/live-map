@@ -84,3 +84,37 @@ export const friendInitial = {
   },
   paint: { 'text-color': '#ffffff', 'text-opacity': ['get', 'opacity'] },
 };
+
+// "You are here": accuracy halo (meters → pixels at the current zoom) and a heading arrow.
+export const myAccuracy = {
+  id: 'my-accuracy',
+  type: 'circle',
+  paint: {
+    'circle-color': '#1a73e8',
+    'circle-opacity': 0.15,
+    'circle-pitch-alignment': 'map',
+    'circle-radius': [
+      'interpolate',
+      ['exponential', 2],
+      ['zoom'],
+      0,
+      0,
+      22,
+      ['*', ['get', 'accuracy'], 100], // ~ metres→px at z22 (same approximation MapLibre's puck uses)
+    ],
+  },
+};
+
+export const myArrow = {
+  id: 'my-arrow',
+  type: 'symbol',
+  layout: {
+    'icon-image': 'my-arrow',
+    'icon-size': 0.32,
+    'icon-rotate': ['get', 'heading'],
+    'icon-rotation-alignment': 'map',
+    'icon-pitch-alignment': 'map',
+    'icon-allow-overlap': true,
+    'icon-ignore-placement': true,
+  },
+};
