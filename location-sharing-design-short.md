@@ -134,33 +134,19 @@ A phone sitting in a pocket only runs the sharer path. The viewer path does no w
 ```mermaid
 flowchart TB
     subgraph UI["UI layer: React screens"]
-        MapScreen["MapScreen"]
-        FriendList["FriendListSheet"]
-        ShareBanner["ShareBanner"]
+        direction LR
+        MapScreen["MapScreen"] ~~~ FriendList["FriendListSheet"] ~~~ ShareBanner["ShareBanner"]
     end
     subgraph Domain["Logic layer: plain TypeScript, no React"]
-        Session["SessionController"]
-        Store["FriendsStore"]
-        Sched["RenderScheduler"]
-        Policy["PowerPolicy"]
+        direction LR
+        Session["SessionController"] ~~~ Policy["PowerPolicy"] ~~~ Store["FriendsStore"] ~~~ Sched["RenderScheduler"]
     end
-    subgraph Platform["Adapters: wrap native code behind interfaces"]
-        Loc["LocationEngine"]
-        Sock["SocketClient"]
-        MapA["MapAdapter"]
-        Push["PushHandler"]
-        KV["Persistence (MMKV)"]
+    subgraph Platform["Adapters: thin TypeScript wrappers around native code"]
+        direction LR
+        Push["PushHandler"] ~~~ Loc["LocationEngine"] ~~~ Sock["SocketClient"] ~~~ KV["Persistence (MMKV)"] ~~~ MapA["MapAdapter"]
     end
-
-    MapScreen --> Sched
-    FriendList --> Store
-    Session --> Loc
-    Session --> Sock
-    Sock --> Store
-    Store --> Sched --> MapA
-    Push --> Session
-    Policy --> Session
-    Store --> KV
+    UI -- "uses" --> Domain
+    Domain -- "talks only to interfaces" --> Platform
 ```
 
 The app has three layers. **Screens** show things. **Logic** decides things. **Adapters** talk to the phone, the network and the map. Each layer only talks to the one below it.
